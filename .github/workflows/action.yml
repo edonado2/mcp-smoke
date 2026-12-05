@@ -1,0 +1,33 @@
+name: action
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  healthy-server-passes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          command: python examples/clean_server.py
+
+  broken-server-fails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: probe
+        continue-on-error: true
+        uses: ./
+        with:
+          command: python examples/demo_server.py
+          html: mcp-smoke-report.html
+      - name: The action must have failed the probe
+        run: test "${{ steps.probe.outcome }}" = "failure"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-smoke-report
+          path: mcp-smoke-report.html
