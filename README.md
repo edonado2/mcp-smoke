@@ -21,6 +21,8 @@ CI catches it before an agent does.
 - Destructive tools are never invoked unless you name them with `--allow`.
 - Works with the current protocol (`server/discover`) and the legacy `initialize` handshake.
 
+Read [the case study](docs/case-study.md) for the design decisions and the trade-offs.
+
 ![mcp-smoke HTML report](docs/report.png)
 
 ## See it run
@@ -86,6 +88,9 @@ uvx --from git+https://github.com/edonado2/mcp-smoke mcp-smoke -- python server.
 pipx install git+https://github.com/edonado2/mcp-smoke
 # or
 pip install git+https://github.com/edonado2/mcp-smoke
+
+# or install the built wheel from the release (no PyPI account needed)
+pip install https://github.com/edonado2/mcp-smoke/releases/download/v0.1.0/mcp_smoke-0.1.0-py3-none-any.whl
 ```
 
 ## Use
