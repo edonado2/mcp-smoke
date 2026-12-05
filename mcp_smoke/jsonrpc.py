@@ -53,6 +53,7 @@ class StdioClient:
         self._stderr_tail = stderr_tail
         self._closed = threading.Event()
         self._fatal: str | None = None
+        self._negotiated: str | None = None
 
         try:
             self.proc = subprocess.Popen(
@@ -157,13 +158,20 @@ class StdioClient:
 
     def request(self, method: str, params: dict | None = None,
                 timeout: float | None = None) -> dict:
+        params = dict(params or {})
+        if self._negotiated and "_meta" not in params:
+            # Modern servers may read protocol context from every request.
+            params["_meta"] = {
+                "io.modelcontextprotocol/protocolVersion": self._negotiated,
+                "io.modelcontextprotocol/clientInfo": {"name": "mcp-smoke", "version": "0.1.0"},
+            }
         with self._lock:
             self._seq += 1
             rid = self._seq
         box: queue.Queue = queue.Queue(maxsize=1)
         self._pending[rid] = box
         try:
-            self._send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params or {}})
+            self._send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params})
             try:
                 msg = box.get(timeout=timeout or self.timeout)
             except queue.Empty:
@@ -209,6 +217,7 @@ class StdioClient:
                 "2026-07-28" if "2026-07-28" in versions
                 else (versions[0] if versions else "unknown")
             )
+            self._negotiated = protocol
             info = (res.get("_meta") or {}).get("io.modelcontextprotocol/serverInfo") or {}
             return Handshake(
                 era="modern",

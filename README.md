@@ -141,7 +141,8 @@ Every request has a timeout and the child process is always terminated.
   guessed at, because a fabricated value proves nothing.
 - **Both protocol eras.** Modern servers answer `server/discover`; legacy servers
   error or stay silent, and the fallback to `initialize` is deliberate — keyed to
-  behaviour, never to one specific error code.
+  behaviour, never to one specific error code. After discovery, protocol metadata
+  travels with every request, because modern servers may require it.
 - **Timeouts are honest.** A request that never returns is reported as a timeout,
   not as a crash, and the stderr tail is kept so the cause is visible.
 

@@ -37,6 +37,14 @@ def main() -> None:
                 "cacheScope": "private",
             }
         elif method == "tools/list":
+            meta = (msg.get("params") or {}).get("_meta") or {}
+            if meta.get("io.modelcontextprotocol/protocolVersion") != "2026-07-28":
+                sys.stdout.write(json.dumps({
+                    "jsonrpc": "2.0", "id": mid,
+                    "error": {"code": -32602, "message": "missing per-request protocol metadata"},
+                }) + "\n")
+                sys.stdout.flush()
+                continue
             out = {"resultType": "complete", "tools": TOOLS}
         elif method == "tools/call":
             term = (msg.get("params") or {}).get("arguments", {}).get("term", "")
