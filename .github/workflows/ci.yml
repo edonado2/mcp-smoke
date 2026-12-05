@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Test
+        run: pytest -q
+
+  dogfood:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e .
+      - name: A healthy server must pass
+        run: mcp-smoke -- python examples/clean_server.py
+      - name: A broken server must fail the job
+        run: |
+          if mcp-smoke -- python examples/demo_server.py; then
+            echo "::error::demo_server.py should have failed the probe"
+            exit 1
+          fi
+      - name: HTML report is written
+        if: always()
+        run: mcp-smoke --html report.html -- python examples/demo_server.py || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-smoke-report
+          path: report.html
