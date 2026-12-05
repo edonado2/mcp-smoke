@@ -157,6 +157,10 @@ for comparing tools, not for billing.
 HTTP transport · `--args` for pattern-constrained schemas · resources and prompts ·
 SARIF output · baseline files for intentional breaking changes.
 
+## Releasing
+
+Tags publish through PyPI trusted publishing (`.github/workflows/publish.yml`); no token lives in the repo.
+
 ## License
 
 MIT © Ernesto Donado
